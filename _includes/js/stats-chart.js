@@ -8,6 +8,10 @@
 
 	const START_YEAR = 2024;
 
+	const MAX_RETRIES = 2;
+	const RETRY_DELAY_MS = 600;
+	const RETRYABLE_STATUSES = [408, 429, 500, 502, 503, 504];
+
 	const MONTHS_UA = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
 
 	const COLORS_PALETTE = [
@@ -55,22 +59,55 @@
 		return data;
 	}
 
-	async function fetchData(year) {
-		var start = year + '-01-01';
-		var end = year + '-12-31';
+	function toLocalDateString(d) {
+		var month = ('0' + (d.getMonth() + 1)).slice(-2);
+		var day = ('0' + d.getDate()).slice(-2);
+		return d.getFullYear() + '-' + month + '-' + day;
+	}
+
+	function wait(ms) {
+		return new Promise(function(resolve) { setTimeout(resolve, ms); });
+	}
+
+	async function fetchData() {
+		var start = START_YEAR + '-01-01';
+		var end = toLocalDateString(new Date());
 		var url = CONFIG.apiEndpoint + '?start=' + start + '&end=' + end;
-		try {
-			var response = await fetch(url, {
-				headers: {
-					'Authorization': 'Bearer ' + CONFIG.apiToken
+
+		for (var attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+			try {
+				var response = await fetch(url, {
+					headers: {
+						'Authorization': 'Bearer ' + CONFIG.apiToken
+					},
+					cache: 'no-store'
+				});
+
+				if (response.status === 404) return { stats: [] };
+
+				if (!response.ok) {
+					if (RETRYABLE_STATUSES.indexOf(response.status) !== -1) {
+						if (attempt < MAX_RETRIES) {
+							await wait(RETRY_DELAY_MS * (attempt + 1));
+							continue;
+						}
+						throw new Error('API error: ' + response.status);
+					}
+					console.error('Failed to fetch stats: API error: ' + response.status);
+					return { stats: [] };
 				}
-			});
-			if (!response.ok) throw new Error('API error: ' + response.status);
-			return await response.json();
-		} catch (err) {
-			console.error('Failed to fetch stats for ' + year + ':', err);
-			return { stats: [] };
+
+				return await response.json();
+			} catch (err) {
+				if (attempt === MAX_RETRIES) {
+					console.error('Failed to fetch stats:', err);
+					return { stats: [] };
+				}
+				await wait(RETRY_DELAY_MS * (attempt + 1));
+			}
 		}
+
+		return { stats: [] };
 	}
 
 	function showSpinner() {
@@ -255,17 +292,10 @@
 			availableYears.push(y);
 		}
 
-		var results = [];
-		for (var i = 0; i < availableYears.length; i++) {
-			var result = await fetchData(availableYears[i]);
-			results.push(result);
-			if (i < availableYears.length - 1) {
-				await new Promise(function(resolve) { setTimeout(resolve, 350); });
-			}
-		}
+		var result = await fetchData();
+		var aggregated = aggregateByMonth(result.stats || []);
 
-		availableYears.forEach(function(year, index) {
-			var aggregated = aggregateByMonth(results[index].stats || []);
+		availableYears.forEach(function(year) {
 			yearlyDataCache[year] = getYearlyData(aggregated, year);
 		});
 

@@ -21,4 +21,4 @@ navhide: 1
   </div>
 </div>
 <script src="{{- '/assets/js/chart.umd.min.js' | relative_url -}}"></script>
-<script src="{{- '/assets/js/stats-chart.js' | relative_url -}}"></script>
+<script src="{{- '/assets/js/stats-chart.js' | relative_url -}}?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
