@@ -6,6 +6,7 @@ gem 'terser', '~> 1.2'
 gem 'tzinfo', '2.0.6'
 gem 'tzinfo-data'
 gem 'wdm', '>= 0.1.0'
+gem 'bigdecimal'
 
 group :jekyll_plugins do
   gem 'jekyll-sitemap', '1.4.0'
