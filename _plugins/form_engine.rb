@@ -38,6 +38,7 @@ module FormEngine
   APP_DIR = File.join(ROOT, '_includes', 'form', 'app')
   GEN_SCRIPT = File.join(ROOT, '_form-engine', 'tools', 'gen-form-app.mjs')
   VALIDATE_SCRIPT = File.join(ROOT, '_form-engine', 'tools', 'validate-config.mjs')
+  MANIFEST_SCRIPT = File.join(ROOT, 'scripts', 'gen-form-manifests.mjs')
 
   SIGNATURE = %w[version id settings steps].freeze
 
@@ -151,8 +152,33 @@ module FormEngine
 
     Jekyll.logger.info 'FormEngine:', "baked #{baked.join(', ')}" unless baked.empty?
   end
+
+  # Worker-facing manifests are generated after Jekyll has written the site:
+  # the canonical 1.0.13 builder emits assets/data/forms/<id>.json (plus the
+  # legacy add-property alias) directly into the destination. Doing this in
+  # post_write keeps `jekyll serve` from watching its own generated output.
+  def generate_manifests(site)
+    out_dir = File.expand_path(File.join(site.dest, 'assets', 'data'), ROOT)
+    out, status = Open3.capture2e(
+      'node', MANIFEST_SCRIPT,
+      '--data-dir', DATA_DIR,
+      '--out-dir', out_dir,
+      chdir: ROOT
+    )
+    unless status.success?
+      fail_build("Не вдалося згенерувати маніфести форм.\n#{out}")
+    end
+
+    Jekyll.logger.info 'FormEngine:', "generated manifests in #{out_dir}"
+  rescue Errno::ENOENT
+    fail_build('Node.js не знайдено. Встановіть Node або додайте actions/setup-node у CI.')
+  end
 end
 
 Jekyll::Hooks.register :site, :post_read do |site|
   FormEngine.bake_all(site)
+end
+
+Jekyll::Hooks.register :site, :post_write do |site|
+  FormEngine.generate_manifests(site)
 end
