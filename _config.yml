@@ -4,6 +4,11 @@ url: 'https://www.realestate.if.ua'
 addre: '/new.html'
 
 encoding: UTF-8
+
+# Local-only реєстр form-engine: не копіювати в _site/docs/form-engine/ при build.
+exclude:
+  - docs/form-engine
+
 lang: uk_UA
 language: Українська
 timezone: Europe/Helsinki
