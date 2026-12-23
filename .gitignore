@@ -79,14 +79,6 @@ $RECYCLE.BIN/
 *.msp
 *.lnk
 
-# OpenCode local config
-.opencode/
-/opencode.jsonc
-/AGENTS.md
-
-# Form Engine work items and docs (local only)
-/docs/form-engine/
-
 # Local-only server/worker scripts
 /php/
 /python/
