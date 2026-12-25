@@ -20,6 +20,7 @@ settings:
     tooltip: Це поле є обов’язкове
     message: Будь ласка, заповніть це поле
     class: text-danger small font-weight-bold
+  pattern: ^[а-я'А-ЯієїґІЄЇҐ0-9\s.,:;!?\(\)""№+\/–—\-]+$
   # Це не працює
   #submit:
   #  action: "{{ site.notify_endpoint }}"
@@ -105,8 +106,8 @@ steps:
                     type: text
                     label: Ім’я
                     required: true
+                    autocomplete: "off"
                     placeholder: Тарас
-                    autocomplete: given-name
                     col: col-12 col-md-4
                     pattern: ^[а-щА-ЩЬьЮюЯяЇїІіЄєҐґ']{2,30}$
                     minlength: 2
@@ -121,6 +122,7 @@ steps:
                     type: tel
                     label: Телефон
                     required: true
+                    autocomplete: "off"
                     placeholder: "504949649"
                     prepend: "+380"
                     pattern: ^([1-9]{1})([0-9]{1})([0-9]{7})$
@@ -138,6 +140,7 @@ steps:
                     type: email
                     label: Електронна пошта
                     required: false
+                    autocomplete: "off"
                     placeholder: "my@email.domain.ua"
                     pattern: ^(?!.*@.*\.(ru|su|рф|xn--p1ai|cn|ir)$).+@.+\..+$
                     minlength: 3
