@@ -679,7 +679,7 @@ steps:
                         except: [rent, rent_free]
                         logic: and
                       - field: property_type
-                        value: '>0'
+                        except: [land]
 
                   - name: rent_with
                     type: checkbox_group
@@ -706,10 +706,10 @@ steps:
                         values: [rent, rent_free]
                         logic: and
                       - field: property_type
-                        value: '>0'
+                        except: [land]
 
   - id: object_price
-    title: Ціна об’єкта нерухомості
+    title: Вартість об’єкта нерухомості
     class: h4 text-primary text-left
     rows:
       - class: row
